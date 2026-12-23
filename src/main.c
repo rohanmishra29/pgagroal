@@ -2450,17 +2450,16 @@ accept_transfer_cb(struct io_watcher* watcher)
 
             if (pgagroal_connection_get_pid(c->pid, &c_fd))
             {
-               goto error;
+               c = c->next;
+               continue;
             }
 
-            if (pgagroal_connection_id_write(c_fd, CONNECTION_CLIENT_FD))
+            if (pgagroal_connection_id_write(c_fd, CONNECTION_CLIENT_FD) ||
+                pgagroal_connection_transfer_write(c_fd, slot))
             {
-               goto error;
-            }
-
-            if (pgagroal_connection_transfer_write(c_fd, slot))
-            {
-               goto error;
+               pgagroal_disconnect(c_fd);
+               c = c->next;
+               continue;
             }
 
             pgagroal_disconnect(c_fd);
@@ -2522,17 +2521,16 @@ accept_transfer_cb(struct io_watcher* watcher)
 
             if (pgagroal_connection_get_pid(c->pid, &c_fd))
             {
-               goto error;
+               c = c->next;
+               continue;
             }
 
-            if (pgagroal_connection_id_write(c_fd, CONNECTION_REMOVE_FD))
+            if (pgagroal_connection_id_write(c_fd, CONNECTION_REMOVE_FD) ||
+                pgagroal_connection_transfer_write(c_fd, slot))
             {
-               goto error;
-            }
-
-            if (pgagroal_connection_transfer_write(c_fd, slot))
-            {
-               goto error;
+               pgagroal_disconnect(c_fd);
+               c = c->next;
+               continue;
             }
 
             pgagroal_disconnect(c_fd);
